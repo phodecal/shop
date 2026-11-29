@@ -307,3 +307,48 @@ label,
   background: #9F2F39 !important;
   border-color: #9F2F39 !important;
 }
+/* Sửa nền và chữ phần tổng tiền giỏ hàng */
+.cart-footer {
+  background: #FFFFFF !important;
+  border-top: 1px solid #E5E7EB;
+}
+
+.cart-footer .total-line,
+.cart-footer .total-line span {
+  color: #25282C !important;
+}
+
+.cart-footer #cartSubtotal {
+  color: #BA3943 !important;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cart-footer small {
+  color: #5B616B !important;
+  line-height: 1.5;
+}
+
+/* Giữ nút đặt hàng nền đỏ, chữ trắng */
+.cart-footer #checkoutBtn {
+  background: #BA3943 !important;
+  color: #FFFFFF !important;
+}
+/* Làm sáng chữ trong cửa sổ chi tiết sản phẩm */
+.sr22-detail h2 {
+  color: #FFFFFF !important;
+}
+
+.sr22-detail p {
+  color: #D1D5DB !important;
+  line-height: 1.6;
+}
+
+.sr22-detail strong {
+  color: #FF5364 !important;
+}
+
+.sr22-detail .sr22-buy {
+  background: #BA3943 !important;
+  color: #FFFFFF !important;
+}

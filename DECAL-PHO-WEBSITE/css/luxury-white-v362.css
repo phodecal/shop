@@ -288,3 +288,22 @@ label,
     border-radius: 12px;
   }
 }
+/* Sửa màu nút mua trên thẻ sản phẩm */
+.add-btn {
+  background: #BA3943 !important;
+  border-color: #BA3943 !important;
+  color: #FFFFFF !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.add-btn span,
+.add-btn i {
+  color: #FFFFFF !important;
+}
+
+.add-btn:hover,
+.add-btn:active {
+  background: #9F2F39 !important;
+  border-color: #9F2F39 !important;
+}

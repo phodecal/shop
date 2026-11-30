@@ -31,3 +31,20 @@ article { border-top: 1px solid #ddd9d5; padding-top: 1.2rem; margin-top: 1.2rem
 .wide { grid-column: 1 / -1; }
 .remove { justify-self: start; grid-column: 1 / -1; }
 @media (max-width: 600px) { article { grid-template-columns: 1fr; } }
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: .75rem 0;
+  background: white;
+  border-bottom: 1px solid #ddd9d5;
+}
+#changes { margin-right: auto; font-weight: 650; }
+#contact-settings { padding: 1.25rem 0; }
+#contact-settings legend { float: left; width: 100%; margin: 1rem 0 .75rem; font-size: 1.25rem; font-weight: 750; }
+#contact-settings .fields { clear: both; }
+#catalog h2 { margin: .8rem 0 .6rem; }
+.search { max-width: 440px; }
+[hidden] { display: none !important; }
+@media (max-width: 600px) { #changes { width: 100%; } }

@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
   <title>Quản lý sản phẩm | DECAL PHỐ</title>
-  <link rel="stylesheet" href="css/admin.css">
-  <script src="js/admin.js" defer></script>
+  <link rel="stylesheet" href="css/admin.css?v=2">
+  <script src="js/admin.js?v=2" defer></script>
 </head>
 <body>
   <main>
@@ -26,12 +26,29 @@
     <p id="status" role="status" aria-live="polite"></p>
     <section id="editor" class="panel" hidden aria-label="Danh mục sản phẩm">
       <div class="actions toolbar">
-        <h2>Danh mục</h2>
+        <span id="changes">Đã đồng bộ</span>
         <button type="button" id="logout" class="secondary">Ngắt kết nối</button>
         <button type="button" id="add" class="secondary">Thêm sản phẩm</button>
         <button type="submit" form="catalog" id="publish">Xuất bản</button>
       </div>
       <form id="catalog">
+        <fieldset id="contact-settings">
+          <legend>Thông tin cửa hàng</legend>
+          <div class="fields">
+            <label>Số điện thoại<input name="phone" type="tel" required maxlength="24"></label>
+            <label>Email liên hệ<input name="email" type="email" maxlength="150"></label>
+            <label class="wide">Địa chỉ<input name="address" maxlength="240"></label>
+            <label>Liên kết Zalo<input name="zaloUrl" type="url" maxlength="300"></label>
+            <label>Liên kết Messenger<input name="messengerUrl" type="url" maxlength="300"></label>
+            <label class="wide">URL nhận đơn qua Telegram và Gmail
+              <input name="orderEndpoint" type="url" maxlength="350" placeholder="https://script.google.com/macros/s/…/exec">
+            </label>
+          </div>
+          <p>Để trống URL nếu đang dùng máy chủ nhận đơn hiện tại. Mã bot Telegram được cấu hình trong Apps Script.</p>
+        </fieldset>
+        <h2>Danh mục sản phẩm</h2>
+        <label class="search">Tìm theo tên sản phẩm<input type="search" id="product-search" placeholder="Nhập tên sản phẩm"></label>
+        <p id="product-count" aria-live="polite"></p>
         <fieldset id="products" aria-label="Danh sách sản phẩm"></fieldset>
       </form>
     </section>
@@ -39,6 +56,7 @@
       <article>
         <div class="photo">
           <img alt="" width="240" height="155">
+          <small class="photo-note">Ảnh minh họa</small>
           <label>Ảnh sản phẩm
             <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
           </label>

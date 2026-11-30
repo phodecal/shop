@@ -1,4 +1,4 @@
-const SITE_CONFIG={phone:'0000000000',zaloUrl:'',messengerUrl:''};
+const SITE_CONFIG=window.DECAL_CONTACT||{phone:'0000000000',zaloUrl:'',messengerUrl:''};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat('vi-VN').format(n)+'₫';
 let cart=JSON.parse(localStorage.getItem('hta-cart')||'{}');

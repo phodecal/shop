@@ -4,6 +4,7 @@ const repository = 'phodecal/shop';
 const branch = 'main';
 const folder = 'DECAL-PHO-WEBSITE/';
 const catalogPath = folder + 'js/products.js';
+const contactPath = folder + 'js/contact-v331.js';
 const byId = id => document.getElementById(id);
 const connect = byId('connect');
 const editor = byId('editor');
@@ -15,6 +16,10 @@ const photos = new Map();
 const previews = new Map();
 let token = '';
 let baseCatalog = '';
+let baseContact = '';
+const settings = byId('contact-settings');
+const search = byId('product-search');
+const contactFields = ['phone', 'address', 'email', 'zaloUrl', 'messengerUrl', 'orderEndpoint'];
 let dirty = false;
 
 function announce(message, error = false) {
@@ -46,13 +51,45 @@ async function readCatalog() {
   const repoPath = '/repos/' + repository;
   const ref = await github(repoPath + '/git/ref/heads/' + branch);
   const head = ref.object.sha;
-  const file = await github(repoPath + '/contents/' + catalogPath + '?ref=' + head);
-  const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
-  const source = new TextDecoder().decode(bytes);
+  async function read(path) {
+    const file = await github(repoPath + '/contents/' + path + '?ref=' + head);
+    const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  const [source, contactSource] = await Promise.all([read(catalogPath), read(contactPath)]);
   const match = source.match(/^const PRODUCTS = (\[[\s\S]*\]);\s*$/);
-  if (!match) throw new Error('Không đọc được định dạng danh mục sản phẩm.');
-  const items = JSON.parse(match[1]);
-  return { head, source, items };
+  const contactMatch = contactSource.match(/^window\.DECAL_CONTACT = (\{[\s\S]*\});\s*$/);
+  if (!match || !contactMatch) throw new Error('Không đọc được định dạng cấu hình cửa hàng.');
+  return { head, source, items: JSON.parse(match[1]), contactSource, contact: JSON.parse(contactMatch[1]) };
+}
+
+function setDirty(value) {
+  dirty = value;
+  byId('changes').textContent = value ? 'Có thay đổi chưa xuất bản' : 'Đã đồng bộ';
+}
+
+function filterProducts() {
+  const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').trim();
+  const query = normalize(search.value);
+  let visible = 0;
+  for (const row of products.children) {
+    row.hidden = Boolean(query) && !normalize(row.querySelector('[name=name]').value).includes(query);
+    if (!row.hidden) visible++;
+  }
+  byId('product-count').textContent = visible + ' / ' + products.children.length + ' sản phẩm';
+}
+
+function collectContact() {
+  const contact = Object.fromEntries(contactFields.map(key => [key, settings.querySelector('[name=' + key + ']').value.trim()]));
+  contact.phone = contact.phone.replace(/[ ().-]/g, '');
+  if (!/^\+?\d{9,15}$/.test(contact.phone)) throw new Error('Nhập số điện thoại hợp lệ.');
+  for (const key of ['zaloUrl', 'messengerUrl']) {
+    if (contact[key] && !/^https:\/\//i.test(contact[key])) throw new Error('Liên kết Zalo và Messenger cần bắt đầu bằng https://.');
+  }
+  if (contact.orderEndpoint && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(contact.orderEndpoint)) {
+    throw new Error('Nhập URL triển khai Apps Script kết thúc bằng /exec.');
+  }
+  return contact;
 }
 
 function addRow(product) {
@@ -63,11 +100,14 @@ function addRow(product) {
   }
   const preview = row.querySelector('img');
   if (product.image) preview.src = product.image;
+  const photoNote = row.querySelector('.photo-note');
+  photoNote.hidden = Boolean(product.customImage) || !product.image;
   row.querySelector('.remove').addEventListener('click', () => {
     if (!confirm('Xóa sản phẩm này khỏi danh mục khi xuất bản?')) return;
     releasePhoto(product.id);
     row.remove();
-    dirty = true;
+    filterProducts();
+    setDirty(true);
     announce('Đã xóa khỏi bản chỉnh sửa. Bấm Xuất bản để cập nhật cửa hàng.');
   });
   row.querySelector('[name=photo]').addEventListener('change', async event => {
@@ -82,7 +122,8 @@ function addRow(product) {
       previews.set(product.id, url);
       photos.set(product.id, { blob, path: 'assets/images/products/uploads/' + crypto.randomUUID() + '.webp' });
       preview.src = url;
-      dirty = true;
+      photoNote.hidden = true;
+      setDirty(true);
       announce('Đã chọn ảnh. Bấm Xuất bản để cập nhật cửa hàng.');
     } catch (error) {
       announce(error.message, true);
@@ -125,6 +166,8 @@ async function optimizePhoto(file) {
 
 function setBusy(busy) {
   products.disabled = busy;
+  settings.disabled = busy;
+  search.disabled = busy;
   for (const id of ['add', 'logout', 'publish']) byId(id).disabled = busy;
 }
 
@@ -136,9 +179,12 @@ connect.addEventListener('submit', async event => {
   button.disabled = true;
   announce('Đang tải danh mục từ GitHub…');
   try {
-    const { source, items } = await readCatalog();
+    const { source, items, contactSource, contact } = await readCatalog();
     baseCatalog = source;
+    baseContact = contactSource;
+    for (const key of contactFields) settings.querySelector('[name=' + key + ']').value = contact[key] || '';
     items.forEach(addRow);
+    filterProducts();
     editor.hidden = false;
     connect.hidden = true;
     announce('Đã tải ' + items.length + ' sản phẩm.');
@@ -150,19 +196,25 @@ connect.addEventListener('submit', async event => {
   }
 });
 
+search.addEventListener('input', filterProducts);
+
 byId('add').addEventListener('click', () => {
+  search.value = '';
   const random = crypto.getRandomValues(new Uint32Array(2));
   const id = (random[0] & 0xfffff) * 2 ** 32 + random[1] + 1000;
   const row = addRow({ id, category: 'led', image: '', price: '' });
+  filterProducts();
   row.querySelector('[name=name]').focus();
-  dirty = true;
+  setDirty(true);
 });
 
 byId('logout').addEventListener('click', () => {
   if (dirty && !confirm('Bỏ các thay đổi chưa xuất bản và ngắt kết nối?')) return;
   token = '';
   baseCatalog = '';
-  dirty = false;
+  baseContact = '';
+  search.value = '';
+  setDirty(false);
   for (const id of previews.keys()) releasePhoto(id);
   products.replaceChildren();
   editor.hidden = true;
@@ -171,8 +223,17 @@ byId('logout').addEventListener('click', () => {
   tokenField.focus();
 });
 
+catalog.addEventListener('invalid', event => {
+  if (event.target.closest('article')?.hidden) {
+    search.value = '';
+    filterProducts();
+  }
+}, true);
+
 catalog.addEventListener('input', event => {
-  if (event.target.name !== 'photo') dirty = true;
+  if (event.target === search || event.target.name === 'photo') return;
+  setDirty(true);
+  if (event.target.name === 'name' && !search.value) filterProducts();
 });
 
 window.addEventListener('beforeunload', event => {
@@ -211,17 +272,21 @@ catalog.addEventListener('submit', async event => {
     return;
   }
   setBusy(true);
-  announce('Đang gửi danh mục và ảnh lên GitHub…');
+  announce('Đang gửi thay đổi lên GitHub…');
   try {
     const items = collectProducts();
     const source = 'const PRODUCTS = ' + JSON.stringify(items, null, 2) + ';\n';
+    const contactSource = 'window.DECAL_CONTACT = ' + JSON.stringify(collectContact(), null, 2) + ';\n';
     const current = await readCatalog();
     // A retry after a response was lost can recognize the completed commit.
-    if (current.source !== source) {
-      if (current.source !== baseCatalog) {
+    if (current.source !== source || current.contactSource !== contactSource) {
+      if (current.source !== baseCatalog || current.contactSource !== baseContact) {
         throw new Error('Danh mục đã thay đổi trên GitHub. Mở lại trang để lấy bản mới nhất.');
       }
-      const additions = [{ path: catalogPath, contents: base64(new TextEncoder().encode(source)) }];
+      const additions = [];
+      for (const [path, value, previous] of [[catalogPath, source, current.source], [contactPath, contactSource, current.contactSource]]) {
+        if (value !== previous) additions.push({ path, contents: base64(new TextEncoder().encode(value)) });
+      }
       for (const photo of photos.values()) {
         additions.push({ path: folder + photo.path, contents: base64(new Uint8Array(await photo.blob.arrayBuffer())) });
       }
@@ -230,7 +295,7 @@ catalog.addEventListener('submit', async event => {
         variables: {
           input: {
             branch: { repositoryNameWithOwner: repository, branchName: branch },
-            message: { headline: 'Cập nhật danh mục DECAL PHỐ' },
+            message: { headline: 'Cập nhật cửa hàng DECAL PHỐ' },
             expectedHeadOid: current.head,
             fileChanges: { additions }
           }
@@ -238,15 +303,18 @@ catalog.addEventListener('submit', async event => {
       });
     }
     baseCatalog = source;
+    baseContact = contactSource;
     Array.from(products.children).forEach((row, index) => {
       row.product = items[index];
       photos.delete(row.product.id);
     });
-    dirty = false;
+    setDirty(false);
+    filterProducts();
     announce('Đã lưu trên GitHub. Bản mới sẽ hiển thị sau khi GitHub Pages triển khai.');
   } catch (error) {
     announce(error.message, true);
   } finally {
     setBusy(false);
+    status.scrollIntoView({ block: 'nearest' });
   }
 });

@@ -3,12 +3,16 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const money=n=>new Intl.NumberFormat('vi-VN').format(n)+'₫';
 let cart=JSON.parse(localStorage.getItem('hta-cart')||'{}');
 
+const escapeProduct = value => String(value).replace(/[&<>"']/g, char => ({
+ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+
 function placeholder(label){return `<div class="image-placeholder"><span>DECAL PHỐ</span><small>${label}</small></div>`}
-function productImage(p){return `<img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.outerHTML='${placeholder('THÊM ẢNH SẢN PHẨM').replace(/'/g,"\\'")}'">`}
+function productImage(p){return `<img src="${escapeProduct(p.image)}" alt="${escapeProduct(p.name)}" loading="lazy" onerror="this.outerHTML='${placeholder('THÊM ẢNH SẢN PHẨM').replace(/'/g,"\\'")}'">`}
 
 function renderProducts(filter='all',term=''){
  const list=PRODUCTS.filter(p=>(filter==='all'||p.category===filter)&&(`${p.name} ${p.desc}`.toLowerCase().includes(term.toLowerCase())));
- $('#productGrid').innerHTML=list.length?list.map(p=>`<article class="product-card"><div class="product-photo">${productImage(p)}${p.tag?`<span class="product-tag">${p.tag}</span>`:''}<button class="quick-add" data-add="${p.id}" aria-label="Thêm ${p.name}">+</button></div><div class="product-info"><small>${p.category==='led'?'ĐÈN LED':p.category==='decal'?'DÁN DECAL':'PHỤ KIỆN'}</small><h3>${p.name}</h3><p>${p.desc}</p><div class="price">${money(p.price)} ${p.oldPrice?`<del>${money(p.oldPrice)}</del>`:''}</div><button class="add-btn" data-add="${p.id}">THÊM VÀO GIỎ <span>＋</span></button></div></article>`).join(''):'<p class="empty-state">Không tìm thấy sản phẩm phù hợp.</p>';
+ $('#productGrid').innerHTML=list.length?list.map(p=>`<article class="product-card"><div class="product-photo">${productImage(p)}${p.tag?`<span class="product-tag">${escapeProduct(p.tag)}</span>`:''}<button class="quick-add" data-add="${p.id}" aria-label="Thêm ${escapeProduct(p.name)}">+</button></div><div class="product-info"><small>${p.category==='led'?'ĐÈN LED':p.category==='decal'?'DÁN DECAL':'PHỤ KIỆN'}</small><h3>${escapeProduct(p.name)}</h3><p>${escapeProduct(p.desc)}</p><div class="price">${money(p.price)} ${p.oldPrice?`<del>${money(p.oldPrice)}</del>`:''}</div><button class="add-btn" data-add="${p.id}">THÊM VÀO GIỎ <span>＋</span></button></div></article>`).join(''):'<p class="empty-state">Không tìm thấy sản phẩm phù hợp.</p>';
  $$('[data-add]').forEach(b=>b.addEventListener('click',()=>addToCart(+b.dataset.add)));
 }
 
@@ -22,7 +26,7 @@ function renderCart(){
  $$('.cart-count').forEach(e=>e.textContent=count);
  $('#cartTotalCount').textContent=count;
  $('#cartSubtotal').textContent=money(sum);
- $('#cartItems').innerHTML=entries.length?entries.map(({p,qty})=>`<div class="cart-item"><div class="cart-thumb">${productImage(p)}</div><div class="cart-detail"><b>${p.name}</b><strong>${money(p.price)}</strong><div class="qty"><button data-qty="${p.id}" data-delta="-1">−</button><span>${qty}</span><button data-qty="${p.id}" data-delta="1">+</button><button class="remove" data-remove="${p.id}">Xóa</button></div></div></div>`).join(''):'<div class="empty-cart"><span>🛒</span><h3>Giỏ hàng đang trống</h3><p>Hãy chọn sản phẩm bạn quan tâm.</p></div>';
+ $('#cartItems').innerHTML=entries.length?entries.map(({p,qty})=>`<div class="cart-item"><div class="cart-thumb">${productImage(p)}</div><div class="cart-detail"><b>${escapeProduct(p.name)}</b><strong>${money(p.price)}</strong><div class="qty"><button data-qty="${p.id}" data-delta="-1">−</button><span>${qty}</span><button data-qty="${p.id}" data-delta="1">+</button><button class="remove" data-remove="${p.id}">Xóa</button></div></div></div>`).join(''):'<div class="empty-cart"><span>🛒</span><h3>Giỏ hàng đang trống</h3><p>Hãy chọn sản phẩm bạn quan tâm.</p></div>';
  $$('[data-qty]').forEach(b=>b.onclick=()=>changeQty(+b.dataset.qty,+b.dataset.delta));
  $$('[data-remove]').forEach(b=>b.onclick=()=>{delete cart[b.dataset.remove];saveCart()});
 }

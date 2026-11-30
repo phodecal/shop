@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <title>Quản lý sản phẩm | DECAL PHỐ</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./">DECAL PHỐ</a>
+      <h1>Quản lý sản phẩm</h1>
+    </header>
+    <form id="connect" class="panel">
+      <label for="token">Token GitHub</label>
+      <div class="actions">
+        <input id="token" type="password" autocomplete="off" required>
+        <button>Kết nối</button>
+      </div>
+      <p>Dùng <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">token fine-grained</a> cho riêng kho <code>phodecal/shop</code>, với quyền <strong>Contents → Read and write</strong>. Token chỉ giữ trong phiên mở trang.</p>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="editor" class="panel" hidden aria-label="Danh mục sản phẩm">
+      <div class="actions toolbar">
+        <h2>Danh mục</h2>
+        <button type="button" id="logout" class="secondary">Ngắt kết nối</button>
+        <button type="button" id="add" class="secondary">Thêm sản phẩm</button>
+        <button type="submit" form="catalog" id="publish">Xuất bản</button>
+      </div>
+      <form id="catalog">
+        <fieldset id="products" aria-label="Danh sách sản phẩm"></fieldset>
+      </form>
+    </section>
+    <template id="product">
+      <article>
+        <div class="photo">
+          <img alt="" width="240" height="155">
+          <label>Ảnh sản phẩm
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          </label>
+        </div>
+        <div class="fields">
+          <label>Tên sản phẩm<input name="name" required maxlength="120"></label>
+          <label>Danh mục<select name="category">
+            <option value="led">Đèn LED</option>
+            <option value="decal">Dán decal</option>
+            <option value="accessory">Phụ kiện</option>
+          </select></label>
+          <label>Giá bán (₫)<input name="price" type="number" required min="0" max="999999999" step="1"></label>
+          <label>Giá cũ (₫)<input name="oldPrice" type="number" min="0" max="999999999" step="1" placeholder="Tuỳ chọn"></label>
+          <label class="wide">Nhãn<input name="tag" maxlength="32" placeholder="Ví dụ: MỚI"></label>
+          <label class="wide">Mô tả<textarea name="desc" maxlength="1500" rows="3"></textarea></label>
+          <button type="button" class="secondary remove">Xóa sản phẩm</button>
+        </div>
+      </article>
+    </template>
+  </main>
+</body>
+</html>

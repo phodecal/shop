@@ -57,7 +57,7 @@ function doPost(e) {
       }
       if (!state.email) {
         try {
-          MailApp.sendEmail(config.ORDER_EMAIL, '[DECAL PHỐ] ' + order.intent + ' · ' + code, message);
+          MailApp.sendEmail(config.ORDER_EMAIL, '[Triển Chiêu DECAL] ' + order.intent + ' · ' + code, message);
           state.email = true;
         } catch (error) {
           state.email = false;
@@ -107,7 +107,7 @@ function parseOrder_(input) {
 
 function message_(order, code) {
   const lines = [
-    'DECAL PHỐ · ' + code, 'Nhu cầu: ' + order.intent, 'Khách: ' + order.name,
+    'Triển Chiêu DECAL · ' + code, 'Nhu cầu: ' + order.intent, 'Khách: ' + order.name,
     'Điện thoại: ' + order.phone, 'Dòng xe: ' + order.vehicle
   ];
   for (const [label, value] of [
@@ -173,13 +173,13 @@ function testNotifications() {
     const response = UrlFetchApp.fetch('https://api.telegram.org/bot' + config.TELEGRAM_BOT_TOKEN + '/sendMessage', {
       method: 'post',
       contentType: 'application/json',
-      payload: JSON.stringify({ chat_id: config.TELEGRAM_CHAT_ID, text: 'DECAL PHỐ · Kiểm tra thông báo đặt hàng' }),
+      payload: JSON.stringify({ chat_id: config.TELEGRAM_CHAT_ID, text: 'Triển Chiêu DECAL · Kiểm tra thông báo đặt hàng' }),
       muteHttpExceptions: true
     });
     telegramOk = response.getResponseCode() === 200 && JSON.parse(response.getContentText()).ok === true;
   } catch (error) {
     telegramOk = false;
   }
-  MailApp.sendEmail(config.ORDER_EMAIL, '[DECAL PHỐ] Kiểm tra thông báo', 'Bạn đã cấu hình kênh nhận đơn qua email.');
+  MailApp.sendEmail(config.ORDER_EMAIL, '[Triển Chiêu DECAL] Kiểm tra thông báo', 'Bạn đã cấu hình kênh nhận đơn qua email.');
   console.log(telegramOk ? 'Đã gửi thử qua Telegram và email.' : 'Đã gửi email. Kiểm tra lại bot và chat ID Telegram.');
 }

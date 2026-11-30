@@ -1,4 +1,4 @@
-DECAL PHỐ - HƯỚNG DẪN
+Triển Chiêu DECAL - HƯỚNG DẪN
 1. Giải nén toàn bộ ZIP.
 2. VS Code > File > Open Folder > chọn DECAL-PHO-WEBSITE.
 3. Mở index.html bằng Live Server.

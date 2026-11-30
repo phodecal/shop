@@ -1,7 +1,7 @@
-DECAL PHỐ WEBSITE - HƯỚNG DẪN MỞ BẰNG VS CODE
+Triển Chiêu DECAL WEBSITE - HƯỚNG DẪN MỞ BẰNG VS CODE
 
-1. Giải nén thư mục DECAL PHỐ-WEBSITE.
-2. Mở VS Code > File > Open Folder > chọn thư mục DECAL PHỐ-WEBSITE.
+1. Giải nén thư mục Triển Chiêu DECAL-WEBSITE.
+2. Mở VS Code > File > Open Folder > chọn thư mục Triển Chiêu DECAL-WEBSITE.
 3. Cài extension Live Server nếu chưa có.
 4. Mở index.html > nhấn chuột phải > Open with Live Server.
 5. Chỉnh giao diện trong css/style.css.
@@ -9,7 +9,7 @@ DECAL PHỐ WEBSITE - HƯỚNG DẪN MỞ BẰNG VS CODE
 7. Chỉnh sản phẩm mẫu trong js/products.js.
 8. Chỉnh hành vi website trong js/app.js.
 
-Đã đổi nhận diện chữ thành DECAL PHỐ, chuyển tông màu sang đỏ Racing,
+Đã đổi nhận diện chữ thành Triển Chiêu DECAL, chuyển tông màu sang đỏ Racing,
 đồng bộ font Oswald nghiêng cho tiêu đề/nút, icon Font Awesome và menu danh mục.
 
 LƯU Ý:

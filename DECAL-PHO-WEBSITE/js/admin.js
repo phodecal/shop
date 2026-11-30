@@ -417,7 +417,7 @@ catalog.addEventListener('submit', async event => {
         variables: {
           input: {
             branch: { repositoryNameWithOwner: repository, branchName: branch },
-            message: { headline: 'Cập nhật cửa hàng DECAL PHỐ' },
+            message: { headline: 'Cập nhật cửa hàng Triển Chiêu DECAL' },
             expectedHeadOid: current.head,
             fileChanges: { additions }
           }

@@ -1,0 +1,11 @@
+.brand {
+  gap: .23em;
+  font-size: clamp(20px, 2.5vw, 31px);
+  letter-spacing: -.035em;
+}
+.brand span { text-shadow: none; }
+.brand small { margin-inline-start: 2px; }
+.sidebar-brand span { margin-inline-end: .25em; }
+@media (max-width: 380px) {
+  .site-header .brand { font-size: 19px; }
+}

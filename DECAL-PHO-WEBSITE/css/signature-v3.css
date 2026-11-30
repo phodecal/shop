@@ -1,4 +1,4 @@
-/* DECAL PHỐ Signature Premium — load last. No layout or overlay overrides. */
+/* Triển Chiêu DECAL Signature Premium — load last. No layout or overlay overrides. */
 :root{--signature-red:#e51d35;--signature-graphite:#191b20}
 body{background-color:#08090b;background-image:radial-gradient(ellipse at 95% 12%,#40131b55,transparent 42%),radial-gradient(ellipse at 5% 55%,#34394455,transparent 48%),linear-gradient(160deg,#08090b,#14161a 48%,#08090b);background-repeat:no-repeat;background-size:100% 100%}
 .hero{border-radius:14px;box-shadow:0 20px 45px #0007,0 0 0 1px #ffffff14;overflow:hidden}

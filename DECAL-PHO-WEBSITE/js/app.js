@@ -7,7 +7,7 @@ const escapeProduct = value => String(value).replace(/[&<>"']/g, char => ({
  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
 
-function placeholder(label){return `<div class="image-placeholder"><span>DECAL PHỐ</span><small>${label}</small></div>`}
+function placeholder(label){return `<div class="image-placeholder"><span>Triển Chiêu DECAL</span><small>${label}</small></div>`}
 function productImage(p){return `<img src="${escapeProduct(p.image)}" alt="${escapeProduct(p.name)}" loading="lazy" onerror="this.outerHTML='${placeholder('THÊM ẢNH SẢN PHẨM').replace(/'/g,"\\'")}'">`}
 
 function renderProducts(filter='all',term=''){

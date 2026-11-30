@@ -276,7 +276,7 @@ button{cursor:pointer;color:inherit}
   .bottom-nav .cart-count{top:-4px;right:-11px}
 }
 /* =========================================================
-   DECAL PHỐ RACING RED REFRESH — desktop + mobile
+   Triển Chiêu DECAL RACING RED REFRESH — desktop + mobile
    ========================================================= */
 :root{
   --red:#ed1c2e;
@@ -430,7 +430,7 @@ body{background:#080809;color:#f7f7f8;font-family:'Be Vietnam Pro',sans-serif}
 
 
 
-/* DECAL PHỐ: menu mobile ở trên lớp nền tối */
+/* Triển Chiêu DECAL: menu mobile ở trên lớp nền tối */
 @media (max-width:900px) {
   body.menu-is-open .site-header { z-index:1100 !important; }
   body.menu-is-open #mainNav { z-index:1101 !important; opacity:1 !important; filter:none !important; }

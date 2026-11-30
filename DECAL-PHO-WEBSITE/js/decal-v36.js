@@ -69,7 +69,7 @@
 
     root.innerHTML = `
       <section class="dp36-panel">
-        <span class="dp36-tag">DECAL PHỐ / DỊCH VỤ</span>
+        <span class="dp36-tag">Triển Chiêu DECAL / DỊCH VỤ</span>
         <h2>DÁN DECAL <em>XE MÁY</em></h2>
         <p>
           Bảo vệ sơn nguyên bản, hạn chế trầy xước nhẹ
@@ -237,7 +237,7 @@
       <section class="dp36-panel">
         <h2>TƯ VẤN <em>DÁN XE</em></h2>
         <p>
-          Liên hệ DECAL PHỐ để được tư vấn
+          Liên hệ Triển Chiêu DECAL để được tư vấn
           loại decal phù hợp với chiếc xe của bạn.
         </p>
         <div class="dp36-links">

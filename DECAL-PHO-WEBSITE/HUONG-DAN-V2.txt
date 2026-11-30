@@ -1,4 +1,4 @@
-DECAL PHỐ V2
+Triển Chiêu DECAL V2
 Mở thư mục này trong VS Code, chạy index.html bằng Live Server.
 Ảnh banner WebP là ảnh minh họa AI có sẵn, không phải công trình thật.
 Ảnh sản phẩm và thư viện SVG vẫn cần thay bằng ảnh thật. Giá sản phẩm là dữ liệu mẫu.

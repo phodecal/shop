@@ -130,9 +130,9 @@ function addGalleryEntry(entry) {
   const videoStatus = row.querySelector('.gallery-video-status');
   videoFile.addEventListener('change', () => chooseMedia(videoFile, ([file]) => {
     const extension = videoExtension(file);
-    if (file.size > 6 * 1024 * 1024) {
+    if (file.size > 25 * 1024 * 1024) {
       const size = (file.size / (1024 * 1024)).toFixed(1);
-      throw new Error('Video này có dung lượng ' + size + ' MB. Giới hạn tải trực tiếp là 6 MB. Bạn có thể dán link YouTube ở ô bên trên.');
+      throw new Error('Video này có dung lượng ' + size + ' MB. Giới hạn tải trực tiếp là 25 MB. Bạn có thể dán link YouTube ở ô bên trên.');
     }
     forgetMedia(item.video);
     item.video = rememberMedia(file, 'assets/videos/gallery/', extension);

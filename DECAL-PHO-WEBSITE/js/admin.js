@@ -77,9 +77,9 @@ function announce(message, error = false) {
   status.toggleAttribute('data-error', error);
 }
 
-async function github(path, body) {
+async function github(path, body, method = body ? 'POST' : 'GET') {
   const response = await fetch('https://api.github.com' + path, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers: {
       Authorization: 'Bearer ' + token,
       Accept: 'application/vnd.github+json',
@@ -404,6 +404,55 @@ function base64(bytes) {
   return btoa(binary);
 }
 
+async function publishChanges(head, additions, uploads) {
+  const message = 'Cập nhật cửa hàng Triển Chiêu DECAL';
+  const total = uploads.reduce((sum, [, blob]) => sum + blob.size, 0);
+  if (total > 40 * 1024 * 1024) {
+    throw new Error('Tổng tệp mới vượt 40 MB. Xuất bản từng nhóm tệp nhỏ hơn.');
+  }
+
+  if (total <= 7 * 1024 * 1024) {
+    for (const [path, blob] of uploads) {
+      additions.push({ path: folder + path, contents: base64(new Uint8Array(await blob.arrayBuffer())) });
+    }
+    await github('/graphql', {
+      query: 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+      variables: {
+        input: {
+          branch: { repositoryNameWithOwner: repository, branchName: branch },
+          message: { headline: message },
+          expectedHeadOid: head,
+          fileChanges: { additions }
+        }
+      }
+    });
+    return;
+  }
+
+  const git = '/repos/' + repository + '/git';
+  const base = await github(git + '/commits/' + head);
+  const asBlob = (path, value) => ({ path, mode: '100644', type: 'blob', ...value });
+  const tree = additions.map(({ path, contents }) => asBlob(path, {
+    content: new TextDecoder().decode(Uint8Array.from(atob(contents), character => character.charCodeAt(0)))
+  }));
+  for (const [index, [path, blob]] of uploads.entries()) {
+    byId('changes').textContent = 'Đang tải tệp ' + (index + 1) + ' / ' + uploads.length;
+    const result = await github(git + '/blobs', {
+      content: base64(new Uint8Array(await blob.arrayBuffer())),
+      encoding: 'base64'
+    });
+    tree.push(asBlob(folder + path, { sha: result.sha }));
+  }
+
+  byId('changes').textContent = 'Đang xuất bản…';
+  const update = await github(git + '/trees', { base_tree: base.tree.sha, tree });
+  const commit = await github(git + '/commits', { message, tree: update.sha, parents: [head] });
+  const refPath = '/heads/' + branch;
+  const latest = await github(git + '/ref' + refPath);
+  if (latest.object.sha !== head) throw new Error('Dữ liệu trên GitHub vừa thay đổi. Hãy thử xuất bản lại.');
+  await github(git + '/refs' + refPath, { sha: commit.sha, force: false }, 'PATCH');
+}
+
 catalog.addEventListener('submit', async event => {
   event.preventDefault();
   if (!dirty) {
@@ -436,23 +485,7 @@ catalog.addEventListener('submit', async event => {
         if (value !== previous) additions.push({ path, contents: base64(new TextEncoder().encode(value)) });
       }
       const uploads = [...Array.from(photos.values(), photo => [photo.path, photo.blob]), ...mediaUploads];
-      if (uploads.reduce((total, [, blob]) => total + blob.size, 0) > 7 * 1024 * 1024) {
-        throw new Error('Tổng tệp mới vượt 7 MB. Giảm số lượng tệp hoặc dùng liên kết video để xuất bản.');
-      }
-      for (const [path, blob] of uploads) {
-        additions.push({ path: folder + path, contents: base64(new Uint8Array(await blob.arrayBuffer())) });
-      }
-      await github('/graphql', {
-        query: 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
-        variables: {
-          input: {
-            branch: { repositoryNameWithOwner: repository, branchName: branch },
-            message: { headline: 'Cập nhật cửa hàng Triển Chiêu DECAL' },
-            expectedHeadOid: current.head,
-            fileChanges: { additions }
-          }
-        }
-      });
+      await publishChanges(current.head, additions, uploads);
     }
     baseCatalog = source;
     baseContact = contactSource;
@@ -472,6 +505,7 @@ catalog.addEventListener('submit', async event => {
     announce(error.message, true);
   } finally {
     setBusy(false);
+    setDirty(dirty);
     status.scrollIntoView({ block: 'nearest' });
   }
 });

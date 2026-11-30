@@ -32,14 +32,14 @@ article { border-top: 1px solid #ddd9d5; padding-top: 1.2rem; margin-top: 1.2rem
 .remove { justify-self: start; grid-column: 1 / -1; }
 @media (max-width: 600px) { article { grid-template-columns: 1fr; } }
 
-.toolbar {
+.admin-header {
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: .75rem 0;
   background: white;
   border-bottom: 1px solid #ddd9d5;
 }
+.toolbar { padding: .6rem 0; }
 #changes { margin-right: auto; font-weight: 650; }
 #contact-settings { padding: 1.25rem 0; }
 #contact-settings legend { float: left; width: 100%; margin: 1rem 0 .75rem; font-size: 1.25rem; font-weight: 750; }
@@ -49,9 +49,16 @@ article { border-top: 1px solid #ddd9d5; padding-top: 1.2rem; margin-top: 1.2rem
 [hidden] { display: none !important; }
 @media (max-width: 600px) { #changes { width: 100%; } }
 
-.section-links { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin: 1rem 0 0; }
-.section-links a { font-weight: 650; }
-#contact-settings, #order-settings, #product-settings { scroll-margin-top: 6rem; }
+.section-links { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid #ddd9d5; }
+.section-links a {
+  font-weight: 650;
+  padding: .55rem .8rem;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+}
+.section-links a:hover { background: #f5f4f2; }
+.section-links a[aria-current="page"] { border-bottom-color: #a21726; background: #fff2f3; }
+#catalog input, #catalog select, #catalog textarea { scroll-margin-top: 8rem; }
 #order-settings { padding: 1.25rem 0; }
 #order-settings legend { float: left; width: 100%; margin: 1rem 0 .75rem; font-size: 1.25rem; font-weight: 750; }
 #order-settings .fields { clear: both; }
@@ -61,6 +68,6 @@ article { border-top: 1px solid #ddd9d5; padding-top: 1.2rem; margin-top: 1.2rem
 .delivery-settings .actions { margin-top: .75rem; }
 #order-status { margin-top: .65rem; }
 @media (max-width: 600px) {
-  #contact-settings, #order-settings, #product-settings { scroll-margin-top: 10rem; }
+  #catalog input, #catalog select, #catalog textarea { scroll-margin-top: 11rem; }
   #order-settings .fields { grid-template-columns: 1fr; }
 }

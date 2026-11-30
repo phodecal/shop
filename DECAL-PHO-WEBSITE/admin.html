@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Quản lý cửa hàng | DECAL PHỐ</title>
-  <link rel="stylesheet" href="css/admin.css?v=3">
-  <script src="js/admin.js?v=3" defer></script>
+  <link rel="stylesheet" href="css/admin.css?v=4">
+  <script src="js/admin.js?v=4" defer></script>
 </head>
 <body>
   <main>
@@ -25,17 +25,19 @@
     </form>
     <p id="status" role="status" aria-live="polite"></p>
     <section id="editor" class="panel" hidden aria-label="Quản lý cửa hàng">
-      <div class="actions toolbar">
-        <span id="changes">Đã đồng bộ</span>
-        <button type="button" id="logout" class="secondary">Ngắt kết nối</button>
-        <button type="button" id="add" class="secondary">Thêm sản phẩm</button>
-        <button type="submit" form="catalog" id="publish">Xuất bản</button>
+      <div class="admin-header">
+        <nav class="section-links" aria-label="Mục quản lý">
+          <a href="#cua-hang" data-page="cua-hang">Cửa hàng</a>
+          <a href="#don-hang" data-page="don-hang">Đơn hàng</a>
+          <a href="#san-pham" data-page="san-pham">Sản phẩm</a>
+        </nav>
+        <div class="actions toolbar">
+          <span id="changes">Đã đồng bộ</span>
+          <button type="button" id="logout" class="secondary">Ngắt kết nối</button>
+          <button type="button" id="add" class="secondary">Thêm sản phẩm</button>
+          <button type="submit" form="catalog" id="publish">Xuất bản</button>
+        </div>
       </div>
-      <nav class="section-links" aria-label="Mục quản lý">
-        <a href="#contact-settings">Cửa hàng</a>
-        <a href="#order-settings">Đơn hàng</a>
-        <a href="#product-settings">Sản phẩm</a>
-      </nav>
       <form id="catalog">
         <fieldset id="contact-settings">
           <legend>Thông tin cửa hàng</legend>

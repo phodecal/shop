@@ -37,6 +37,35 @@ const search = byId('product-search');
 const contactFields = ['phone', 'address', 'email', 'zaloUrl', 'messengerUrl'];
 let dirty = false;
 
+const pages = new Map([
+  ['cua-hang', settings],
+  ['don-hang', orderSettings],
+  ['san-pham', byId('product-settings')]
+]);
+const pageLinks = editor.querySelectorAll('[data-page]');
+
+function currentPage() {
+  const route = location.hash.slice(1);
+  if (pages.has(route)) return route;
+  for (const [name, section] of pages) {
+    if (section.id === route) return name;
+  }
+  return 'san-pham';
+}
+
+function showPage(page = currentPage(), scroll = false) {
+  for (const [name, section] of pages) section.hidden = name !== page;
+  for (const link of pageLinks) {
+    if (link.dataset.page === page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  byId('add').hidden = page !== 'san-pham';
+  if (scroll && !editor.hidden) window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', () => showPage(currentPage(), true));
+showPage();
+
 function announce(message, error = false) {
   status.textContent = message;
   status.toggleAttribute('data-error', error);
@@ -260,6 +289,7 @@ connect.addEventListener('submit', async event => {
     refreshOrderStatus();
     items.forEach(addRow);
     filterProducts();
+    showPage();
     editor.hidden = false;
     connect.hidden = true;
     announce('Đã tải ' + items.length + ' sản phẩm.');
@@ -300,10 +330,24 @@ byId('logout').addEventListener('click', () => {
   tokenField.focus();
 });
 
+let revealingInvalidField = false;
 catalog.addEventListener('invalid', event => {
-  if (event.target.closest('article')?.hidden) {
-    search.value = '';
-    filterProducts();
+  if (revealingInvalidField) return;
+  revealingInvalidField = true;
+  queueMicrotask(() => { revealingInvalidField = false; });
+
+  const field = event.target;
+  for (const [page, section] of pages) {
+    if (!section.contains(field)) continue;
+    if (currentPage() !== page) {
+      history.replaceState(history.state, '', '#' + page);
+      showPage(page);
+    }
+    if (field.closest('article')?.hidden) {
+      search.value = '';
+      filterProducts();
+    }
+    break;
   }
 }, true);
 

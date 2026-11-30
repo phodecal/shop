@@ -25,9 +25,10 @@ const PRODUCTS = [
     "category": "decal",
     "price": 650000,
     "oldPrice": 0,
-    "image": "assets/images/products/tem-trum.svg",
+    "image": "assets/images/products/uploads/f6cc694f-5771-4cb4-ab3d-5b1cdaf017c6.webp",
     "tag": "THIẾT KẾ",
-    "desc": "Phối màu theo yêu cầu."
+    "desc": "Phối màu theo yêu cầu.",
+    "customImage": true
   },
   {
     "id": 4,

@@ -1,0 +1,22 @@
+.vehicle-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.vehicle-gallery-card { display: block; overflow: hidden; border: 1px solid #dedbda; border-radius: 12px; background: white; color: #212124; text-decoration: none; }
+.vehicle-gallery-card:hover, .vehicle-gallery-card:focus-visible { border-color: #ae1e2d; }
+.vehicle-gallery-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #eee; }
+.vehicle-gallery-card h3 { margin: 0; padding: .9rem 1rem; font-size: 1.05rem; }
+.vehicle-page { margin: 0; color: #212124; background: #f5f4f3; font: 16px/1.65 system-ui, sans-serif; }
+.vehicle-page a { color: #a21726; }
+.vehicle-header { padding: 1rem max(1rem, calc((100% - 1080px) / 2)); background: white; display: flex; justify-content: space-between; gap: .8rem; align-items: center; border-bottom: 1px solid #ddd; }
+.vehicle-brand { font-style: italic; font-weight: 850; font-size: clamp(1rem, 4vw, 1.5rem); text-decoration: none; }
+.vehicle-brand b { color: #212124; }
+.vehicle-detail { box-sizing: border-box; max-width: 1080px; margin: 0 auto; padding: clamp(1rem, 4vw, 2.5rem); }
+.vehicle-detail h1 { font-size: clamp(1.8rem, 5vw, 3.3rem); line-height: 1.15; margin-bottom: .8rem; }
+#vehicleDescription { white-space: pre-wrap; overflow-wrap: anywhere; }
+.vehicle-photos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.vehicle-photos img { width: 100%; height: auto; border-radius: 12px; background: #eee; }
+.vehicle-photos img:first-child { grid-column: 1 / -1; }
+#vehicleVideo video, #vehicleVideo iframe { width: 100%; border: 0; border-radius: 12px; display: block; background: black; }
+#vehicleVideo iframe { aspect-ratio: 16 / 9; }
+.vehicle-contact { border-top: 1px solid #ddd; }
+.vehicle-contact h2 { margin-top: 0; }
+#vehicleContactLinks { display: flex; flex-wrap: wrap; gap: .6rem; }
+#vehicleContactLinks a { border: 1px solid #d7bdc0; border-radius: 8px; padding: .55rem .8rem; text-decoration: none; overflow-wrap: anywhere; }

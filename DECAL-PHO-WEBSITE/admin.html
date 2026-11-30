@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Quản lý cửa hàng | Triển Chiêu DECAL</title>
-  <link rel="stylesheet" href="css/admin.css?v=4">
-  <script src="js/admin.js?v=brand1" defer></script>
+  <link rel="stylesheet" href="css/admin.css?v=gallery1">
+  <script src="js/admin.js?v=gallery1" defer></script>
   <link rel="icon" href="assets/favicon-v331.svg?v=brand1">
+  <script src="js/gallery-admin.js?v=1" defer></script>
 </head>
 <body>
   <main>
@@ -31,6 +32,8 @@
           <a href="#cua-hang" data-page="cua-hang">Cửa hàng</a>
           <a href="#don-hang" data-page="don-hang">Đơn hàng</a>
           <a href="#san-pham" data-page="san-pham">Sản phẩm</a>
+          <a href="#anh-giao-dien" data-page="anh-giao-dien">Ảnh giao diện</a>
+          <a href="#thu-vien" data-page="thu-vien">Thư viện xe</a>
         </nav>
         <div class="actions toolbar">
           <span id="changes">Đã đồng bộ</span>
@@ -88,8 +91,31 @@
           <p id="product-count" aria-live="polite"></p>
           <fieldset id="products" aria-label="Danh sách sản phẩm"></fieldset>
         </section>
+        <section id="site-image-settings" aria-labelledby="site-image-title">
+          <h2 id="site-image-title">Ảnh giao diện</h2>
+          <fieldset id="site-image-entries" aria-label="Các vị trí ảnh trên trang chủ"></fieldset>
+        </section>
+        <section id="gallery-settings" aria-labelledby="gallery-title">
+          <h2 id="gallery-title">Thư viện xe</h2>
+          <button type="button" id="gallery-add">Thêm mẫu xe</button>
+          <fieldset id="gallery-entries" aria-label="Danh sách mẫu xe"></fieldset>
+        </section>
       </form>
     </section>
+    <template id="gallery-entry">
+      <article class="gallery-entry">
+        <div class="fields">
+          <label class="wide">Tên mẫu xe<input name="galleryTitle" required maxlength="120"></label>
+          <label class="wide">Thông tin thi công và mô tả<textarea name="galleryDescription" rows="4" maxlength="2500"></textarea></label>
+          <label class="wide">Thêm ảnh từ máy<input type="file" name="galleryPhotos" multiple accept="image/jpeg,image/png,image/webp"></label>
+          <ol class="gallery-photos wide"></ol>
+          <label class="wide">Liên kết video<input name="galleryVideo" type="url" maxlength="500" placeholder="YouTube hoặc liên kết HTTPS"></label>
+          <label class="wide">Hoặc tải video MP4 từ máy (tối đa 6 MB)<input name="galleryVideoFile" type="file" accept="video/mp4"></label>
+          <div class="wide gallery-video-preview"></div>
+          <button class="secondary remove" type="button">Xóa mẫu xe</button>
+        </div>
+      </article>
+    </template>
     <template id="product">
       <article>
         <div class="photo">

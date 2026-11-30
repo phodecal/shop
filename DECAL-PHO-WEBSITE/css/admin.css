@@ -71,3 +71,12 @@ article { border-top: 1px solid #ddd9d5; padding-top: 1.2rem; margin-top: 1.2rem
   #catalog input, #catalog select, #catalog textarea { scroll-margin-top: 11rem; }
   #order-settings .fields { grid-template-columns: 1fr; }
 }
+
+.gallery-entry { display: block; }
+.gallery-photos { display: flex; flex-wrap: wrap; gap: .65rem; list-style: none; margin: 0; padding: 0; }
+.gallery-photos li { width: min(100%, 165px); }
+.gallery-photos img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; }
+.gallery-photos button { font-size: .875rem; margin: .2rem .2rem 0 0; }
+.gallery-video-preview video { width: min(100%, 420px); }
+.site-image-preview { width: 100%; height: 145px; object-fit: contain; border-radius: 6px; background: #f5f4f2; }
+#site-image-entries article button { margin-top: .65rem; }

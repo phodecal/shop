@@ -5,6 +5,10 @@ const branch = 'main';
 const folder = 'DECAL-PHO-WEBSITE/';
 const catalogPath = folder + 'js/products.js';
 const contactPath = folder + 'js/contact-v331.js';
+const galleryPath = folder + 'js/gallery-data.js';
+const siteImagesPath = folder + 'js/site-images.js';
+let baseGallery = '';
+let baseSiteImages = '';
 const byId = id => document.getElementById(id);
 const connect = byId('connect');
 const editor = byId('editor');
@@ -40,7 +44,9 @@ let dirty = false;
 const pages = new Map([
   ['cua-hang', settings],
   ['don-hang', orderSettings],
-  ['san-pham', byId('product-settings')]
+  ['san-pham', byId('product-settings')],
+  ['thu-vien', byId('gallery-settings')],
+  ['anh-giao-dien', byId('site-image-settings')]
 ]);
 const pageLinks = editor.querySelectorAll('[data-page]');
 
@@ -100,11 +106,13 @@ async function readCatalog() {
     const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
     return new TextDecoder().decode(bytes);
   }
-  const [source, contactSource] = await Promise.all([read(catalogPath), read(contactPath)]);
+  const [source, contactSource, gallerySource, siteImagesSource] = await Promise.all([read(catalogPath), read(contactPath), read(galleryPath), read(siteImagesPath)]);
   const match = source.match(/^const PRODUCTS = (\[[\s\S]*\]);\s*$/);
   const contactMatch = contactSource.match(/^window\.DECAL_CONTACT = (\{[\s\S]*\});\s*$/);
-  if (!match || !contactMatch) throw new Error('Không đọc được định dạng cấu hình cửa hàng.');
-  return { head, source, items: JSON.parse(match[1]), contactSource, contact: JSON.parse(contactMatch[1]) };
+  const galleryMatch = gallerySource.match(/^window\.VEHICLE_GALLERY = (\[[\s\S]*\]);\s*$/);
+  const siteImagesMatch = siteImagesSource.match(/^window\.SITE_IMAGES = (\{[\s\S]*\});\s*$/);
+  if (!match || !contactMatch || !galleryMatch || !siteImagesMatch) throw new Error('Không đọc được định dạng cấu hình cửa hàng.');
+  return { head, source, items: JSON.parse(match[1]), contactSource, contact: JSON.parse(contactMatch[1]), gallerySource, gallery: JSON.parse(galleryMatch[1]), siteImagesSource, siteImages: JSON.parse(siteImagesMatch[1]) };
 }
 
 function setDirty(value) {
@@ -236,7 +244,7 @@ function releasePhoto(id) {
   photos.delete(id);
 }
 
-async function optimizePhoto(file) {
+async function optimizePhoto(file, maxDimension = 1600) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 * 1024) {
     throw new Error('Chọn ảnh JPG, PNG hoặc WebP tối đa 20 MB.');
   }
@@ -246,7 +254,7 @@ async function optimizePhoto(file) {
   } catch {
     throw new Error('Không mở được ảnh đã chọn.');
   }
-  const ratio = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const ratio = Math.min(1, maxDimension / Math.max(image.width, image.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(image.width * ratio));
   canvas.height = Math.max(1, Math.round(image.height * ratio));
@@ -259,6 +267,9 @@ async function optimizePhoto(file) {
 
 function setBusy(busy) {
   products.disabled = busy;
+  galleryEntries.disabled = busy;
+  imageEntries.disabled = busy;
+  byId('gallery-add').disabled = busy;
   settings.disabled = busy;
   orderSettings.disabled = busy;
   checkOrderButton.disabled = busy || !endpointPattern.test(endpointField.value.trim());
@@ -274,7 +285,7 @@ connect.addEventListener('submit', async event => {
   button.disabled = true;
   announce('Đang tải danh mục từ GitHub…');
   try {
-    const { source, items, contactSource, contact } = await readCatalog();
+    const { source, items, contactSource, contact, gallerySource, gallery, siteImagesSource, siteImages } = await readCatalog();
     baseCatalog = source;
     baseContact = contactSource;
     for (const key of contactFields) settings.querySelector('[name=' + key + ']').value = contact[key] || '';
@@ -288,6 +299,10 @@ connect.addEventListener('submit', async event => {
     }
     refreshOrderStatus();
     items.forEach(addRow);
+    baseGallery = gallerySource;
+    baseSiteImages = siteImagesSource;
+    gallery.forEach(addGalleryEntry);
+    loadSiteImages(siteImages);
     filterProducts();
     showPage();
     editor.hidden = false;
@@ -324,6 +339,9 @@ byId('logout').addEventListener('click', () => {
   setDirty(false);
   for (const id of previews.keys()) releasePhoto(id);
   products.replaceChildren();
+  for (const path of mediaPreviews.keys()) forgetMedia(path);
+  galleryEntries.replaceChildren();
+  imageEntries.replaceChildren();
   editor.hidden = true;
   connect.hidden = false;
   announce('');
@@ -352,7 +370,7 @@ catalog.addEventListener('invalid', event => {
 }, true);
 
 catalog.addEventListener('input', event => {
-  if (event.target === search || event.target.name === 'photo') return;
+  if (event.target === search || event.target.type === 'file') return;
   setDirty(true);
   if (event.target.name === 'name' && !search.value) filterProducts();
 });
@@ -400,17 +418,29 @@ catalog.addEventListener('submit', async event => {
     const contact = collectContact();
     const contactSource = 'window.DECAL_CONTACT = ' + JSON.stringify(contact, null, 2) + ';\n';
     const current = await readCatalog();
+    const gallerySource = 'window.VEHICLE_GALLERY = ' + JSON.stringify(collectGallery(), null, 2) + ';\n';
+    const siteImagesSource = 'window.SITE_IMAGES = ' + JSON.stringify(collectSiteImages(), null, 2) + ';\n';
+    const files = [
+      [catalogPath, source, current.source, baseCatalog],
+      [contactPath, contactSource, current.contactSource, baseContact],
+      [galleryPath, gallerySource, current.gallerySource, baseGallery],
+      [siteImagesPath, siteImagesSource, current.siteImagesSource, baseSiteImages]
+    ];
     // A retry after a response was lost can recognize the completed commit.
-    if (current.source !== source || current.contactSource !== contactSource) {
-      if (current.source !== baseCatalog || current.contactSource !== baseContact) {
-        throw new Error('Danh mục đã thay đổi trên GitHub. Mở lại trang để lấy bản mới nhất.');
+    if (files.some(([, value, previous]) => value !== previous)) {
+      if (files.some(([, , previous, base]) => previous !== base)) {
+        throw new Error('Dữ liệu đã thay đổi trên GitHub. Mở lại trang để lấy bản mới nhất.');
       }
       const additions = [];
-      for (const [path, value, previous] of [[catalogPath, source, current.source], [contactPath, contactSource, current.contactSource]]) {
+      for (const [path, value, previous] of files) {
         if (value !== previous) additions.push({ path, contents: base64(new TextEncoder().encode(value)) });
       }
-      for (const photo of photos.values()) {
-        additions.push({ path: folder + photo.path, contents: base64(new Uint8Array(await photo.blob.arrayBuffer())) });
+      const uploads = [...Array.from(photos.values(), photo => [photo.path, photo.blob]), ...mediaUploads];
+      if (uploads.reduce((total, [, blob]) => total + blob.size, 0) > 7 * 1024 * 1024) {
+        throw new Error('Tổng tệp mới vượt 7 MB. Giảm số lượng tệp hoặc dùng liên kết video để xuất bản.');
+      }
+      for (const [path, blob] of uploads) {
+        additions.push({ path: folder + path, contents: base64(new Uint8Array(await blob.arrayBuffer())) });
       }
       await github('/graphql', {
         query: 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
@@ -426,6 +456,9 @@ catalog.addEventListener('submit', async event => {
     }
     baseCatalog = source;
     baseContact = contactSource;
+    baseGallery = gallerySource;
+    baseSiteImages = siteImagesSource;
+    mediaUploads.clear();
     savedEndpoint = contact.orderEndpoint;
     refreshOrderStatus();
     Array.from(products.children).forEach((row, index) => {

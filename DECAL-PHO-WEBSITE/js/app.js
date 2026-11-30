@@ -79,8 +79,6 @@ $('#slideNext').onclick=()=>showSlide(slide+1);
 dots.forEach((d,i)=>d.onclick=()=>showSlide(i));
 setInterval(()=>showSlide(slide+1),6000);
 
-const galleryFiles=['assets/images/gallery/xe-01.svg','assets/images/gallery/xe-02.svg','assets/images/gallery/xe-03.svg','assets/images/gallery/xe-04.svg'];
-$('#galleryGrid').innerHTML=galleryFiles.map((f,i)=>`<div class="gallery-item"><img src="${f}" loading="lazy" alt="Mẫu xe thi công ${i+1}" onerror="this.outerHTML='${placeholder('ẢNH XE THỰC TẾ').replace(/'/g,"\\'")}'"><span>MẪU / 0${i+1}</span></div>`).join('');
 
 $$('.video-tile').forEach(b=>b.onclick=()=>{let v=$('#videoPlayer');v.src=b.dataset.video;$('#videoMessage').textContent='Video đang được cập nhật.';$('#videoModal').classList.add('show');v.play().catch(()=>{})});
 

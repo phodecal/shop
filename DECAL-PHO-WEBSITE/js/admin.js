@@ -17,9 +17,24 @@ const previews = new Map();
 let token = '';
 let baseCatalog = '';
 let baseContact = '';
+let savedEndpoint = '';
 const settings = byId('contact-settings');
+const orderSettings = byId('order-settings');
+const endpointField = orderSettings.querySelector('[name=orderEndpoint]');
+const orderStatus = byId('order-status');
+const checkOrderButton = byId('check-order');
+const endpointPattern = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+let endpointCheck;
+const orderDefaults = {
+  shippingAddress: 'optional',
+  bookingDateRequired: false,
+  bookingEnabled: true,
+  consultationEnabled: true,
+  orderInstructions: '',
+  orderConfirmation: ''
+};
 const search = byId('product-search');
-const contactFields = ['phone', 'address', 'email', 'zaloUrl', 'messengerUrl', 'orderEndpoint'];
+const contactFields = ['phone', 'address', 'email', 'zaloUrl', 'messengerUrl'];
 let dirty = false;
 
 function announce(message, error = false) {
@@ -86,11 +101,60 @@ function collectContact() {
   for (const key of ['zaloUrl', 'messengerUrl']) {
     if (contact[key] && !/^https:\/\//i.test(contact[key])) throw new Error('Liên kết Zalo và Messenger cần bắt đầu bằng https://.');
   }
-  if (contact.orderEndpoint && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(contact.orderEndpoint)) {
+  contact.orderEndpoint = endpointField.value.trim();
+  if (contact.orderEndpoint && !endpointPattern.test(contact.orderEndpoint)) {
     throw new Error('Nhập URL triển khai Apps Script kết thúc bằng /exec.');
+  }
+  contact.order = {};
+  for (const key of Object.keys(orderDefaults)) {
+    const field = orderSettings.querySelector('[name=' + key + ']');
+    contact.order[key] = field.type === 'checkbox' ? field.checked : field.value.trim();
   }
   return contact;
 }
+
+function refreshOrderStatus() {
+  const endpoint = endpointField.value.trim();
+  if (endpoint !== savedEndpoint) {
+    orderStatus.textContent = 'URL đã thay đổi. Bấm Xuất bản để áp dụng lên cửa hàng.';
+  } else if (endpoint) {
+    orderStatus.textContent = 'Đã lưu URL. Kiểm tra kết nối hoặc gửi đơn thử từ cửa hàng.';
+  } else {
+    orderStatus.textContent = 'Chưa cấu hình gửi cả hai kênh. Cửa hàng đang dùng máy chủ nhận đơn cũ.';
+  }
+  checkOrderButton.disabled = !endpointPattern.test(endpoint) || orderSettings.disabled;
+}
+
+endpointField.addEventListener('input', () => {
+  endpointCheck?.abort();
+  refreshOrderStatus();
+});
+
+checkOrderButton.addEventListener('click', async () => {
+  const endpoint = endpointField.value.trim();
+  if (!endpointPattern.test(endpoint)) return;
+  const check = new AbortController();
+  endpointCheck = check;
+  checkOrderButton.disabled = true;
+  orderStatus.textContent = 'Đang kiểm tra URL…';
+  try {
+    const response = await fetch(endpoint, { signal: AbortSignal.any([check.signal, AbortSignal.timeout(12000)]), credentials: 'omit' });
+    const result = await response.json();
+    if (!response.ok || result.service !== 'decal-pho-orders') throw new Error();
+    if (check.signal.aborted) return;
+    orderStatus.textContent = result.configured === false
+      ? 'Máy chủ phản hồi. Còn thiếu hoặc sai cấu hình Telegram hoặc Gmail trong Apps Script.'
+      : 'Máy chủ phản hồi đúng. Hãy gửi đơn thử để xác nhận đã nhận ở cả Telegram và Gmail.';
+    if (endpoint !== savedEndpoint) orderStatus.textContent += ' URL này chưa được xuất bản.';
+  } catch {
+    if (!check.signal.aborted) orderStatus.textContent = 'Chưa xác nhận được kết nối. Kiểm tra URL /exec và quyền truy cập Anyone.';
+  } finally {
+    if (endpointCheck === check) {
+      endpointCheck = undefined;
+      checkOrderButton.disabled = !endpointPattern.test(endpointField.value.trim()) || orderSettings.disabled;
+    }
+  }
+});
 
 function addRow(product) {
   const row = byId('product').content.firstElementChild.cloneNode(true);
@@ -167,6 +231,8 @@ async function optimizePhoto(file) {
 function setBusy(busy) {
   products.disabled = busy;
   settings.disabled = busy;
+  orderSettings.disabled = busy;
+  checkOrderButton.disabled = busy || !endpointPattern.test(endpointField.value.trim());
   search.disabled = busy;
   for (const id of ['add', 'logout', 'publish']) byId(id).disabled = busy;
 }
@@ -183,6 +249,15 @@ connect.addEventListener('submit', async event => {
     baseCatalog = source;
     baseContact = contactSource;
     for (const key of contactFields) settings.querySelector('[name=' + key + ']').value = contact[key] || '';
+    savedEndpoint = contact.orderEndpoint || '';
+    endpointField.value = savedEndpoint;
+    for (const [key, defaultValue] of Object.entries(orderDefaults)) {
+      const field = orderSettings.querySelector('[name=' + key + ']');
+      const value = contact.order?.[key] ?? defaultValue;
+      if (field.type === 'checkbox') field.checked = value;
+      else field.value = value;
+    }
+    refreshOrderStatus();
     items.forEach(addRow);
     filterProducts();
     editor.hidden = false;
@@ -210,9 +285,11 @@ byId('add').addEventListener('click', () => {
 
 byId('logout').addEventListener('click', () => {
   if (dirty && !confirm('Bỏ các thay đổi chưa xuất bản và ngắt kết nối?')) return;
+  endpointCheck?.abort();
   token = '';
   baseCatalog = '';
   baseContact = '';
+  savedEndpoint = '';
   search.value = '';
   setDirty(false);
   for (const id of previews.keys()) releasePhoto(id);
@@ -268,7 +345,7 @@ function base64(bytes) {
 catalog.addEventListener('submit', async event => {
   event.preventDefault();
   if (!dirty) {
-    announce('Danh mục chưa có thay đổi.');
+    announce('Cửa hàng chưa có thay đổi.');
     return;
   }
   setBusy(true);
@@ -276,7 +353,8 @@ catalog.addEventListener('submit', async event => {
   try {
     const items = collectProducts();
     const source = 'const PRODUCTS = ' + JSON.stringify(items, null, 2) + ';\n';
-    const contactSource = 'window.DECAL_CONTACT = ' + JSON.stringify(collectContact(), null, 2) + ';\n';
+    const contact = collectContact();
+    const contactSource = 'window.DECAL_CONTACT = ' + JSON.stringify(contact, null, 2) + ';\n';
     const current = await readCatalog();
     // A retry after a response was lost can recognize the completed commit.
     if (current.source !== source || current.contactSource !== contactSource) {
@@ -304,6 +382,8 @@ catalog.addEventListener('submit', async event => {
     }
     baseCatalog = source;
     baseContact = contactSource;
+    savedEndpoint = contact.orderEndpoint;
+    refreshOrderStatus();
     Array.from(products.children).forEach((row, index) => {
       row.product = items[index];
       photos.delete(row.product.id);

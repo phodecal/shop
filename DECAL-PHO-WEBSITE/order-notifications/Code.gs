@@ -2,7 +2,8 @@ const CATALOG_URL = 'https://raw.githubusercontent.com/phodecal/shop/main/DECAL-
 const INTENTS = ['Mua sản phẩm', 'Đặt lịch thi công', 'Yêu cầu tư vấn'];
 
 function doGet() {
-  return json_({ service: 'decal-pho-orders' });
+  const config = PropertiesService.getScriptProperties().getProperties();
+  return json_({ service: 'decal-pho-orders', configured: validConfig_(config) });
 }
 
 function doPost(e) {
@@ -16,11 +17,7 @@ function doPost(e) {
 
   const properties = PropertiesService.getScriptProperties();
   const config = properties.getProperties();
-  if (!/^\d+:[A-Za-z0-9_-]+$/.test(config.TELEGRAM_BOT_TOKEN || '') ||
-      !/^-?\d+$/.test(config.TELEGRAM_CHAT_ID || '') ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.ORDER_EMAIL || '')) {
-    return json_({ ok: false });
-  }
+  if (!validConfig_(config)) return json_({ ok: false });
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return json_({ ok: false });
@@ -74,6 +71,12 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function validConfig_(config) {
+  return /^\d+:[A-Za-z0-9_-]+$/.test(config.TELEGRAM_BOT_TOKEN || '') &&
+    /^-?\d+$/.test(config.TELEGRAM_CHAT_ID || '') &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.ORDER_EMAIL || '');
 }
 
 function parseOrder_(input) {

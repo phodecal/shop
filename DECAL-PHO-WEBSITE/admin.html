@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
-  <title>Quản lý sản phẩm | DECAL PHỐ</title>
-  <link rel="stylesheet" href="css/admin.css?v=2">
-  <script src="js/admin.js?v=2" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Quản lý cửa hàng | DECAL PHỐ</title>
+  <link rel="stylesheet" href="css/admin.css?v=3">
+  <script src="js/admin.js?v=3" defer></script>
 </head>
 <body>
   <main>
     <header>
       <a href="./">DECAL PHỐ</a>
-      <h1>Quản lý sản phẩm</h1>
+      <h1>Quản lý cửa hàng</h1>
     </header>
     <form id="connect" class="panel">
       <label for="token">Token GitHub</label>
@@ -24,13 +24,18 @@
       <p>Dùng <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">token fine-grained</a> cho riêng kho <code>phodecal/shop</code>, với quyền <strong>Contents → Read and write</strong>. Token chỉ giữ trong phiên mở trang.</p>
     </form>
     <p id="status" role="status" aria-live="polite"></p>
-    <section id="editor" class="panel" hidden aria-label="Danh mục sản phẩm">
+    <section id="editor" class="panel" hidden aria-label="Quản lý cửa hàng">
       <div class="actions toolbar">
         <span id="changes">Đã đồng bộ</span>
         <button type="button" id="logout" class="secondary">Ngắt kết nối</button>
         <button type="button" id="add" class="secondary">Thêm sản phẩm</button>
         <button type="submit" form="catalog" id="publish">Xuất bản</button>
       </div>
+      <nav class="section-links" aria-label="Mục quản lý">
+        <a href="#contact-settings">Cửa hàng</a>
+        <a href="#order-settings">Đơn hàng</a>
+        <a href="#product-settings">Sản phẩm</a>
+      </nav>
       <form id="catalog">
         <fieldset id="contact-settings">
           <legend>Thông tin cửa hàng</legend>
@@ -40,16 +45,46 @@
             <label class="wide">Địa chỉ<input name="address" maxlength="240"></label>
             <label>Liên kết Zalo<input name="zaloUrl" type="url" maxlength="300"></label>
             <label>Liên kết Messenger<input name="messengerUrl" type="url" maxlength="300"></label>
-            <label class="wide">URL nhận đơn qua Telegram và Gmail
-              <input name="orderEndpoint" type="url" maxlength="350" placeholder="https://script.google.com/macros/s/…/exec">
+          </div>
+        </fieldset>
+        <fieldset id="order-settings">
+          <legend>Cấu hình đơn hàng</legend>
+          <div class="fields">
+            <label>Địa chỉ giao hàng
+              <select name="shippingAddress">
+                <option value="optional">Không bắt buộc</option>
+                <option value="required">Bắt buộc khi đặt mua</option>
+                <option value="hidden">Ẩn trường địa chỉ</option>
+              </select>
+            </label>
+            <label class="check"><input name="bookingDateRequired" type="checkbox"> Bắt buộc chọn ngày khi đặt lịch</label>
+            <label class="check"><input name="bookingEnabled" type="checkbox"> Cho phép đặt lịch thi công</label>
+            <label class="check"><input name="consultationEnabled" type="checkbox"> Cho phép gửi yêu cầu tư vấn</label>
+            <label class="wide">Lời nhắn trước khi gửi
+              <textarea name="orderInstructions" rows="2" maxlength="240" placeholder="Ví dụ: Cửa hàng xác nhận giá và lịch qua điện thoại."></textarea>
+            </label>
+            <label class="wide">Lời nhắn sau khi gửi thành công
+              <textarea name="orderConfirmation" rows="2" maxlength="240" placeholder="Ví dụ: Cửa hàng sẽ liên hệ xác nhận."></textarea>
             </label>
           </div>
-          <p>Để trống URL nếu đang dùng máy chủ nhận đơn hiện tại. Mã bot Telegram được cấu hình trong Apps Script.</p>
+          <div class="delivery-settings">
+            <h2>Thông báo Telegram và Gmail</h2>
+            <label>URL nhận đơn
+              <input name="orderEndpoint" type="url" maxlength="350" placeholder="https://script.google.com/macros/s/…/exec">
+            </label>
+            <div class="actions">
+              <button type="button" id="check-order" class="secondary">Kiểm tra kết nối</button>
+              <a href="https://github.com/phodecal/shop/tree/main/DECAL-PHO-WEBSITE/order-notifications" target="_blank" rel="noopener noreferrer">Hướng dẫn cấu hình</a>
+            </div>
+            <p id="order-status" role="status" aria-live="polite"></p>
+          </div>
         </fieldset>
-        <h2>Danh mục sản phẩm</h2>
-        <label class="search">Tìm theo tên sản phẩm<input type="search" id="product-search" placeholder="Nhập tên sản phẩm"></label>
-        <p id="product-count" aria-live="polite"></p>
-        <fieldset id="products" aria-label="Danh sách sản phẩm"></fieldset>
+        <section id="product-settings" aria-labelledby="products-title">
+          <h2 id="products-title">Danh mục sản phẩm</h2>
+          <label class="search">Tìm theo tên sản phẩm<input type="search" id="product-search" placeholder="Nhập tên sản phẩm"></label>
+          <p id="product-count" aria-live="polite"></p>
+          <fieldset id="products" aria-label="Danh sách sản phẩm"></fieldset>
+        </section>
       </form>
     </section>
     <template id="product">

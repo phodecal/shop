@@ -48,3 +48,19 @@ article { border-top: 1px solid #ddd9d5; padding-top: 1.2rem; margin-top: 1.2rem
 .search { max-width: 440px; }
 [hidden] { display: none !important; }
 @media (max-width: 600px) { #changes { width: 100%; } }
+
+.section-links { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin: 1rem 0 0; }
+.section-links a { font-weight: 650; }
+#contact-settings, #order-settings, #product-settings { scroll-margin-top: 6rem; }
+#order-settings { padding: 1.25rem 0; }
+#order-settings legend { float: left; width: 100%; margin: 1rem 0 .75rem; font-size: 1.25rem; font-weight: 750; }
+#order-settings .fields { clear: both; }
+#order-settings .check { display: flex; align-items: center; gap: .5rem; }
+.check input { width: 1.15rem; height: 1.15rem; accent-color: #a21726; flex: none; }
+.delivery-settings { border-top: 1px solid #ddd9d5; margin-top: 1.1rem; padding-top: .35rem; }
+.delivery-settings .actions { margin-top: .75rem; }
+#order-status { margin-top: .65rem; }
+@media (max-width: 600px) {
+  #contact-settings, #order-settings, #product-settings { scroll-margin-top: 10rem; }
+  #order-settings .fields { grid-template-columns: 1fr; }
+}

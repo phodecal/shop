@@ -65,13 +65,14 @@
       player.loading = 'lazy';
       player.allowFullscreen = true;
       section.append(player);
-    } else if (value.startsWith('assets/videos/gallery/') || url?.pathname.toLowerCase().endsWith('.mp4')) {
+    } else if (value.startsWith('assets/videos/gallery/') || /\.(mp4|m4v|webm|mov)$/i.test(url?.pathname || '')) {
       const player = document.createElement('video');
       player.src = value;
       player.controls = true;
       player.playsInline = true;
       player.preload = 'metadata';
       section.append(player);
+      addLink(section, 'Mở tệp video', value);
     } else if (url) {
       addLink(section, 'Xem video', url.href);
     }

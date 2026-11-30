@@ -39,20 +39,31 @@ function mediaButton(label, action) {
   return button;
 }
 
-async function chooseMedia(input, action) {
+async function chooseMedia(input, action, feedback) {
   const files = Array.from(input.files);
   if (!files.length) return;
   setBusy(true);
   try {
     await action(files);
     setDirty(true);
-    announce('Đã chọn tệp. Bấm Xuất bản để cập nhật.');
+    const message = 'Đã chọn tệp. Bấm Xuất bản để cập nhật.';
+    if (feedback) feedback.textContent = files[0].name + ' · ' + message;
+    else announce(message);
   } catch (error) {
-    announce(error.message, true);
+    if (feedback) feedback.textContent = error.message;
+    else announce(error.message, true);
   } finally {
     input.value = '';
     setBusy(false);
   }
+}
+
+function videoExtension(file) {
+  const extension = file.name.match(/\.(mp4|m4v|webm|mov)$/i)?.[0].toLowerCase();
+  if (!extension || !file.size || (file.type && file.type !== 'application/octet-stream' && !file.type.startsWith('video/'))) {
+    throw new Error('Hãy chọn tệp video MP4, M4V, WebM hoặc MOV.');
+  }
+  return extension;
 }
 
 function addGalleryEntry(entry) {
@@ -96,9 +107,13 @@ function addGalleryEntry(entry) {
     video.controls = true;
     video.preload = 'metadata';
     video.src = mediaPreviews.get(item.video) || item.video;
+    video.addEventListener('error', () => {
+      row.querySelector('.gallery-video-status').textContent = 'Trình duyệt này không phát được video. Hãy dùng MP4 (H.264) hoặc dán một liên kết YouTube.';
+    });
     videoPreview.append(video, mediaButton('Gỡ video tải lên', () => {
       forgetMedia(item.video);
       item.video = '';
+      row.querySelector('.gallery-video-status').textContent = '';
       setDirty(true);
       renderVideo();
     }));
@@ -112,15 +127,18 @@ function addGalleryEntry(entry) {
     renderPhotos();
   }));
   const videoFile = field('galleryVideoFile');
+  const videoStatus = row.querySelector('.gallery-video-status');
   videoFile.addEventListener('change', () => chooseMedia(videoFile, ([file]) => {
-    if (file.type !== 'video/mp4' || file.size > 6 * 1024 * 1024) {
-      throw new Error('Chọn video MP4 tối đa 6 MB hoặc dùng liên kết video.');
+    const extension = videoExtension(file);
+    if (file.size > 6 * 1024 * 1024) {
+      const size = (file.size / (1024 * 1024)).toFixed(1);
+      throw new Error('Video này có dung lượng ' + size + ' MB. Giới hạn tải trực tiếp là 6 MB. Bạn có thể dán link YouTube ở ô bên trên.');
     }
     forgetMedia(item.video);
-    item.video = rememberMedia(file, 'assets/videos/gallery/', '.mp4');
+    item.video = rememberMedia(file, 'assets/videos/gallery/', extension);
     link.value = '';
     renderVideo();
-  }));
+  }, videoStatus));
   link.addEventListener('input', () => {
     if (!link.value.trim() || !item.video.startsWith('assets/videos/gallery/')) return;
     forgetMedia(item.video);
